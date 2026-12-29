@@ -3,7 +3,6 @@ var router = require('express').Router();
 // var path = require('path');
 // var mongoose = require('mongoose');
 var bodyParser = require( 'body-parser');
-var request = require('request');
 
 require('dotenv').config();
 
@@ -21,12 +20,15 @@ router.use(bodyParser.urlencoded({
 router.get('/', function(req, res){
     console.log('Inside giphy.js router GET function!');
     console.log('logging GIPHY_KEY', process.env.GIPHY_KEY);
-    request('https://api.giphy.com/v1/gifs/search?api_key=' + process.env.GIPHY_KEY + '&q=cute+kitten&limit=25&offset=0&rating=G&lang=en', function(error, response, body) {
-        console.log('logging error', error);
-        // console.log('logging response', response);
+    fetch('https://api.giphy.com/v1/gifs/search?api_key=' + process.env.GIPHY_KEY + '&q=cute+kitten&limit=25&offset=0&rating=G&lang=en').then(function(response) {
+        return response.text();
+    }).then(function(body) {
         console.log('logging body ', body);
 
         res.status(200).send(JSON.parse(body));
+    }).catch(function(error) {
+        console.log('logging error', error);
+        res.sendStatus(502);
     });
 
     // res.sendStatus(200);
